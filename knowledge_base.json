@@ -1,0 +1,38 @@
+[
+  {
+    "id": "dft-coverage",
+    "title": "Department for Transport: Road Safety Open Data",
+    "url": "https://www.gov.uk/government/statistical-data-sets/road-safety-open-data",
+    "content": "The Department for Transport Road Safety Open Data contains record-level data about personal injury road collisions in Great Britain. The records cover collisions on public roads that were reported to the police and subsequently recorded using the STATS19 system. It is not a count of every road incident or every collision that occurred. The data guide explains the variables and how coded values should be interpreted."
+  },
+  {
+    "id": "dft-guide",
+    "title": "Department for Transport: Road Safety Open Data Guide",
+    "url": "https://www.gov.uk/government/statistical-data-sets/road-safety-open-data",
+    "content": "STATS19 open data uses coded values for many fields. The Department for Transport data guide provides definitions and code mappings for variables. This project displays a subset of those categories in plain language, including collision severity, area type, and light condition. Values that are unknown or not recorded should not be interpreted as a substantive condition."
+  },
+  {
+    "id": "dft-overview",
+    "title": "Department for Transport: Road casualty statistics overview and coverage",
+    "url": "https://www.gov.uk/government/publications/road-accidents-and-safety-statistics-notes-and-definitions/road-casualty-statistics-overview-and-coverage",
+    "content": "STATS19 data includes collision coordinates, severity, vehicles, casualties and other recorded variables. The published open data covers police-reported personal injury collisions in Great Britain. Coverage and recording practices affect what appears in the data; it should be interpreted as reported and recorded collisions, not a complete census of all road traffic events."
+  },
+  {
+    "id": "project-measures",
+    "title": "Road Risk Explorer: measures and interpretation",
+    "url": "",
+    "content": "This dashboard uses an extract covering 2017 through 2020. A recorded accident is one row in the accident table. Casualties are summed from the number_of_casualties field on those accident rows. Fatal, serious, and slight are the recorded accident severity categories. The serious or fatal share by light condition is the number of fatal or serious accidents divided by all accidents in that light condition, expressed as a percentage. This condition comparison uses all severity levels even when the dashboard severity filter is narrowed. Dashboard totals and charts use all matching records. The map displays a random sample of at most 30,000 matching records."
+  },
+  {
+    "id": "project-limitations",
+    "title": "Road Risk Explorer: limits of comparison",
+    "url": "",
+    "content": "Accident counts in this project are not adjusted for traffic volume, distance travelled, road use, or population. A place or condition with more recorded accidents cannot be called more dangerous from these counts alone. The dashboard supports descriptive exploration and does not establish that weather, lighting, road surface, speed limit, or another recorded factor caused an accident. Comparisons involving 2020 may reflect changes in travel patterns as well as road safety."
+  },
+  {
+    "id": "project-filters",
+    "title": "Road Risk Explorer: dashboard filters",
+    "url": "",
+    "content": "The dashboard filters accident records by accident year, recorded accident severity, urban or rural area type, and recorded speed limit. Unless a filter is changed, the dashboard includes every available value in these fields, including unknown or unclassified values where present. The summary shown above the map reflects the selected filters."
+  }
+]

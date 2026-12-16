@@ -1,0 +1,7 @@
+streamlit>=1.49
+pandas>=2.0
+plotly>=5.24
+numpy>=1.24
+huggingface_hub>=1.0
+requests>=2.32
+python-dotenv>=1.0
