@@ -19,13 +19,13 @@ APP_DIR = Path(__file__).resolve().parent
 if str(APP_DIR) not in sys.path:
     sys.path.insert(0, str(APP_DIR))
 load_dotenv(APP_DIR / ".env", override=False)
+from storage import resolve_database_path
 
-DB_PATH = Path(
-    os.environ.get(
-        "ACCIDENT_DB_PATH",
-        Path(__file__).resolve().parents[2] / "accident_data_v1.0.0_2023.db",
-    )
-)
+try:
+    DB_PATH = resolve_database_path(APP_DIR, st.secrets)
+except Exception as exc:
+    st.error(f"Could not prepare the accident database ({type(exc).__name__}). Check the private object-storage settings.")
+    st.stop()
 
 SEVERITY = {1: "Fatal", 2: "Serious", 3: "Slight"}
 AREA = {-1: "Unknown", 1: "Urban", 2: "Rural", 3: "Unclassified"}
@@ -282,8 +282,25 @@ if not hf_token:
     except Exception:
         hf_token = ""
 
-if not hf_token:
-    st.info("Set `HF_TOKEN` in the project `.env` file or Streamlit secrets to enable the assistant.")
+nvidia_token = next(
+    (
+        os.environ.get(name, "").strip()
+        for name in ("NVIDIA_NVIM", "NVIDIA_API_KEY", "NVIDIA_NIM_API_KEY")
+        if os.environ.get(name, "").strip()
+    ),
+    "",
+)
+if not nvidia_token:
+    for name in ("NVIDIA_NVIM", "NVIDIA_API_KEY", "NVIDIA_NIM_API_KEY"):
+        try:
+            nvidia_token = str(st.secrets.get(name, "")).strip()
+        except Exception:
+            nvidia_token = ""
+        if nvidia_token:
+            break
+
+if not hf_token and not nvidia_token:
+    st.info("Set `HF_TOKEN` or `NVIDIA_NVIM` in the project `.env` file or Streamlit secrets to enable the assistant.")
 else:
     from rag import answer_question
 
@@ -293,6 +310,8 @@ else:
     for message in st.session_state.rag_messages:
         with st.chat_message(message["role"]):
             st.markdown(message["content"])
+            if message["role"] == "assistant" and message.get("provider"):
+                st.caption(f"Answered with {message['provider']}")
             if message["role"] == "assistant" and message.get("sources"):
                 with st.expander("Sources used"):
                     for source_number, source in enumerate(message["sources"], start=1):
@@ -326,15 +345,21 @@ else:
             st.markdown(question)
         with st.chat_message("assistant"):
             try:
-                with st.spinner("Searching the knowledge base and contacting Hugging Face…"):
-                    answer, sources = answer_question(
+                with st.spinner("Searching the knowledge base and contacting an inference provider…"):
+                    answer, sources, provider = answer_question(
                         question,
                         dashboard_context,
-                        token=hf_token,
+                        token=hf_token or None,
+                        nvidia_token=nvidia_token or None,
                         history=prior_history,
                         model_name=os.environ.get("HF_TEXT_MODEL", "Qwen/Qwen3-14B:openrouter"),
+                        nvidia_model_name=os.environ.get("NVIDIA_TEXT_MODEL", "nvidia/nemotron-3-nano-30b-a3b"),
+                        nvidia_embedding_model=os.environ.get(
+                            "NVIDIA_EMBEDDING_MODEL", "nvidia/nemotron-3.5-embed-8b"
+                        ),
                     )
                 st.markdown(answer)
+                st.caption(f"Answered with {provider}")
                 with st.expander("Sources used"):
                     for source_number, source in enumerate(sources, start=1):
                         if source["url"]:
@@ -342,12 +367,12 @@ else:
                         else:
                             st.markdown(f"- [{source_number}] {source['title']} (project notes)")
                 st.session_state.rag_messages.append(
-                    {"role": "assistant", "content": answer, "sources": sources}
+                    {"role": "assistant", "content": answer, "sources": sources, "provider": provider}
                 )
             except ImportError:
                 st.error("Hugging Face client packages are missing. Run `python -m pip install -r requirements.txt`.")
                 st.session_state.rag_messages.pop()
             except Exception as exc:
                 st.error(f"The hosted assistant could not answer ({type(exc).__name__}).")
-                st.caption("Check that the token permits Inference Providers access and that your account has available credits.")
+                st.caption("Check the Hugging Face or NVIDIA API key, model availability, and provider limits.")
                 st.session_state.rag_messages.pop()
